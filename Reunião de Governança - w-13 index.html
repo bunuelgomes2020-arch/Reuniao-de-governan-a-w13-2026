@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório de Avanço - Pall Corporation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; margin:20px; color: #333; }
+    h1, h2, h3 { text-align:center; }
+    .header { text-align:center; margin-bottom:30px; }
+    .info { display:flex; justify-content:space-between; margin-bottom:20px; font-size:14px; }
+    
+    .section { background:#fff; margin-top:25px; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+    
+    /* Tabelas */
+    table { width:100%; border-collapse:collapse; background:white; margin-bottom: 20px; }
+    th, td { border:1px solid #444; padding:10px; text-align:center; vertical-align:middle; font-size:12px; }
+    th { background:#e6e6e6; font-weight:bold; }
+    .dia { font-weight:bold; font-size:16px; background:#efefef; width: 100px; }
+    .semana { font-size:32px; font-weight:bold; }
+
+    /* Pirâmide */
+    :root { --base-width: 500px; --step: 55px; }
+    .piramide-container { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 40px auto; }
+    .camada { display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; min-height: 40px; text-align: center; padding: 5px 15px; border-radius: 3px; width: var(--base-width); }
+    .n1 { background-color: #b71c1c; width: calc(var(--base-width) - (var(--step) * 7)); }
+    .n2 { background-color: #d32f2f; width: calc(var(--base-width) - (var(--step) * 6)); }
+    .n3 { background-color: #e64a19; width: calc(var(--base-width) - (var(--step) * 5)); }
+    .n4 { background-color: #f57c00; width: calc(var(--base-width) - (var(--step) * 4)); }
+    .n5 { background-color: #fbc02d; width: calc(var(--base-width) - (var(--step) * 3)); color: #333; }
+    .n6 { background-color: #8bc34a; width: calc(var(--base-width) - (var(--step) * 2)); }
+    .n7 { background-color: #388e3c; width: calc(var(--base-width) - (var(--step) * 1)); }
+    .n8 { background-color: #1976d2; width: var(--base-width); }
+
+    /* Galeria */
+    .galeria { display:grid; grid-template-columns:repeat(5,1fr); gap:15px; }
+    .foto img { width:100%; height:150px; object-fit:cover; border-radius:4px; }
+    .legenda { font-size:11px; margin-top:5px; text-align:center; }
+    
+    /* Layout de Gráficos */
+    .roscas-container {
+        display: flex;
+        justify-content: center;
+        gap: 60px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+    .rosca-item { width: 420px; text-align: center; }
+
+    .cards { display:grid; grid-template-columns: repeat(4,1fr); gap:15px; margin: 20px 0; }
+    .card { background:#ff8; padding:15px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+    .marco { background:#f8fbff; border-left:6px solid #1f6feb; padding:20px; border-radius:8px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="header"><h1>Keraflux Project Governança em Ação</h1></div>
+<div class="info">
+    <div><b>Data:</b> 18/03/2026</div>
+    <div><b>Responsável:</b> Pall Corporation</div>
+</div>
+
+<style>
+    :root {
+        --p-width: 1000px; 
+        --p-height: 600px; 
+        
+        /* Fundo Técnico Limpo */
+        --bg-clean: #fcfcfc; 
+        --border-light: #e0e0e0;
+        
+        /* Cores da Pirâmide (Saturadas para destaque no fundo claro) */
+        --c-fatal: #1a1a1a;
+        --c-incap: #9b0000;
+        --c-afast: #d32f2f;
+        --c-restr: #f57c00;
+        --c-tratam: #fb8c00;
+        --c-socor: #fdd835;
+        --c-quase: #1976d2;
+        --c-desvio: #388e3c;
+    }
+
+    .dashboard-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px;
+        background-color: var(--bg-clean);
+        min-height: 100vh;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .piramide-wrapper {
+        position: relative;
+        width: var(--p-width);
+        height: var(--p-height);
+        display: flex;
+        flex-direction: column;
+        /* Sombra leve para dar profundidade no fundo claro */
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+    }
+
+    /* Triângulo de Fundo */
+    .piramide-bg {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .camada-cor { flex: 1; width: 100%; border-bottom: 1px solid rgba(255,255,255,0.3); }
+
+    /* Alinhamento Vertical dos Dados */
+    .camada-texto {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        display: grid;
+        /* Colunas ajustadas para proximidade ideal */
+        grid-template-columns: 1fr 60px 300px 60px 1fr; 
+        align-items: center;
+    }
+
+    .num-data {
+        grid-column: var(--col);
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: #ffffff;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .label-data {
+        grid-column: 3;
+        text-align: center;
+        text-transform: uppercase;
+        font-weight: 800;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        color: #ffffff;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Cores das Camadas */
+    .c1 { background: var(--c-fatal); }
+    .c2 { background: var(--c-incap); }
+    .c3 { background: var(--c-afast); }
+    .c4 { background: var(--c-restr); }
+    .c5 { background: var(--c-tratam); }
+    .c6 { background: var(--c-socor); }
+    .c7 { background: var(--c-quase); }
+    .c8 { background: var(--c-desvio); flex: 1.2; }
+
+    /* Ajuste para camada amarela (leitura) */
+    .texto-escuro { color: #212121 !important; text-shadow: none !important; }
+
+    .rodape-seguranca {
+        margin-top: 40px;
+        text-align: center;
+        border-top: 4px solid var(--c-desvio);
+        padding-top: 15px;
+    }
+
+    .rodape-seguranca h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="piramide-wrapper">
+        
+        <div class="piramide-bg">
+            <div class="camada-cor c1"></div>
+            <div class="camada-cor c2"></div>
+            <div class="camada-cor c3"></div>
+            <div class="camada-cor c4"></div>
+            <div class="camada-cor c5"></div>
+            <div class="camada-cor c6"></div>
+            <div class="camada-cor c7"></div>
+            <div class="camada-cor c8"></div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Fatalidade</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Incapacidade Permanente</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Lesão com Afastamento</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Restrição de Trabalho</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Tratamento Médico</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data texto-escuro" style="--col: 2;">0</div>
+            <div class="label-data texto-escuro">Primeiros Socorros</div>
+            <div class="num-data texto-escuro" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">0</div>
+            <div class="label-data">Quase Acidente</div>
+            <div class="num-data" style="--col: 4;">0</div>
+        </div>
+
+        <div class="camada-texto">
+            <div class="num-data" style="--col: 2;">6</div>
+            <div class="label-data" style="font-size: 1.1rem;">Condições / Ações Inseguras</div>
+            <div class="num-data" style="--col: 4;">19</div>
+        </div>
+
+    </div>
+
+    <div class="rodape-seguranca">
+        <h2>Segurança não é opção, é prioridade.</h2>
+    </div>
+</div>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desvio Semanal de Segurança</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --success: #2ecc71;
+            --info: #3498db;
+            --purple: #9b59b6;
+            --bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* Título Centralizado conforme solicitado */
+        .main-header {
+            text-align: center;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            font-weight: 800;
+            border-bottom: 4px solid var(--primary);
+            display: block;
+            padding-bottom: 10px;
+        }
+
+        /* Dashboard de Gráficos */
+        .dashboard-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card-graph {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .card-graph h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        /* Gráfico de Pizza CSS */
+        .pie-chart {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 15px auto;
+            background: conic-gradient(
+                var(--info) 0% 40%, 
+                var(--danger) 40% 60%, 
+                var(--warning) 60% 80%, 
+                var(--purple) 80% 100%
+            );
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.75rem;
+            margin-top: 10px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* Barras de Progresso */
+        .bar-container { text-align: left; }
+        .bar-group { margin-bottom: 12px; }
+        .bar-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; display: block; }
+        .bar-track { background: #eee; border-radius: 10px; height: 10px; width: 100%; }
+        .bar-fill { height: 100%; border-radius: 10px; }
+
+        /* Tabela */
+        .table-container {
+            background: white;
+            padding: 5px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f8f9fa; padding: 15px; text-align: left; font-size: 0.85rem; color: #7f8c8d; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #f1f1f1; }
+
+        .badge { padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; }
+        .bg-baixo { background: #e8f5e9; color: #2e7d32; }
+        .bg-medio { background: #fff3e0; color: #ef6c00; }
+        
+        .status-ato { border-left: 5px solid var(--danger); }
+        .status-condicao { border-left: 5px solid var(--info); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="main-header">DESVIO SEMANAL DE SEGURANÇA</h1>
+
+    <div class="dashboard-header">
+        <div class="card-graph">
+            <h3>Tipos Detectados</h3>
+            <div class="pie-chart"></div>
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:var(--info)"></span> EPI (40%)</div>
+                <div class="legend-item"><span class="dot" style="background:var(--danger)"></span> Quente (20%)</div>
+                <div class="legend-item"><span class="dot" style="background:var(--warning)"></span> Sinaliz (20%)</div>
+                <div class="legend-item"><span class="dot" style="background:var(--purple)"></span> Outros (20%)</div>
+            </div>
+        </div>
+
+        <div class="card-graph">
+            <h3>Classificação de Risco</h3>
+            <div class="bar-container">
+                <div class="bar-group">
+                    <span class="bar-label">Condição Insegura (3)</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 60%; background: var(--info);"></div></div>
+                </div>
+                <div class="bar-group">
+                    <span class="bar-label">Ato Inseguro (2)</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 40%; background: var(--danger);"></div></div>
+                </div>
+                <div class="bar-group">
+                    <span class="bar-label">Risco Médio (1)</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 20%; background: var(--warning);"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>DATA / RELATOR</th>
+                    <th>SITUAÇÃO</th>
+                    <th>CLASSIFICAÇÃO</th>
+                    <th>POTENCIAL</th>
+                    <th>AÇÃO IMEDIATA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="status-condicao">
+                    <td><strong>06/03/26</strong><br><small>LEONARDO</small></td>
+                    <td>Trabalho a quente sem extintor próximo.</td>
+                    <td><b style="color:var(--info)">Condição Insegura</b></td>
+                    <td><span class="badge bg-baixo">BAIXO</span></td>
+                    <td>Diálogo de segurança sobre combate a incêndio.</td>
+                </tr>
+                <tr class="status-ato">
+                    <td><strong>07/03/26</strong><br><small>ROSIANE</small></td>
+                    <td>Uso de luva inadequada para o risco.</td>
+                    <td><b style="color:var(--danger)">Ato Inseguro</b></td>
+                    <td><span class="badge bg-baixo">BAIXO</span></td>
+                    <td>Orientação e troca imediata do EPI.</td>
+                </tr>
+                <tr class="status-ato">
+                    <td><strong>09/03/26</strong><br><small>ROSIANE</small></td>
+                    <td>Soldagem com luva de proteção rasgada.</td>
+                    <td><b style="color:var(--danger)">Ato Inseguro</b></td>
+                    <td><span class="badge bg-baixo">BAIXO</span></td>
+                    <td>Substituição do EPI e reforço na inspeção.</td>
+                </tr>
+                <tr class="status-condicao">
+                    <td><strong>11/03/26</strong><br><small>ALISSON</small></td>
+                    <td>Quadro de químicos com dados defasados.</td>
+                    <td><b style="color:var(--info)">Condição Insegura</b></td>
+                    <td><span class="badge bg-baixo">BAIXO</span></td>
+                    <td>Atualização imediata das informações.</td>
+                </tr>
+                <tr class="status-condicao">
+                    <td><strong>12/03/26</strong><br><small>EMERSON</small></td>
+                    <td>Operação de empilhadeira sem isolamento.</td>
+                    <td><b style="color:var(--info)">Condição Insegura</b></td>
+                    <td><span class="badge bg-medio">MÉDIO</span></td>
+                    <td>Bloqueio da área com cones e fitas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
+
+<div <div class="titulo-cronograma">
+       <h3>Programação Semanal de Atividades – Semana W-11<h3>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2" class="identificador-w">W11</th>
+                <th>Equipe Mecânica 1</th>
+                <th>Equipe Mecânica 2</th>
+                <th>Equipe Mecânica 3</th>
+                <th>Equipe Mecânica 4</th>
+                <th>Equipe Mecânica 5</th>
+                <th>Equipe Mecânica 6</th>
+                <th>Equipe Elétrica 1</th>
+                <th>Equipe Elétrica 2</th>
+            </tr>
+            <tr>
+                <th><br>(Encanador+Soldador)</th>
+                <th><br>(Encanador+Soldador)</th>
+                <th><br>(Encanador+Soldador)</th>
+                <th><br>(Encanador+Soldador)</th>
+                <th><br>(Encanador)</th>
+                <th><br>(Encanador)</th>
+                <th><br>(Eletricista FC+Eletricista Montador+Soldador)</th>
+                <th><br>(Eletricista FC+Instrumentista)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="dia-semana">Segunda-feira</td>
+                <td>2,5"-ETH-I1-001I<br>2,5"-ETH-I1-002I</td>
+                <td>suportes TQ</td>
+                <td>CONFECÇÃO SUPORTES DAS PROEMINENTES</td>
+                <td>2,5"-CIP-I2-001-I<br>2,5"-CIP-I2-003-I</td>
+                <td>2,5"-CIP-I2-017-N<br>2,5"-CIP-I2-018-N<br>2,5"-DAW-I1-002-I</td>
+                <td>Instalação de patins nas linhas de cerveja e fermento</td>
+                <td>Infra do manifold de Fermento</td>
+                <td rowspan="6">lançamento de cabos de sinais</td>
+            </tr>
+            <tr>
+                <td class="dia-semana">Terça-feira</td>
+                <td>confecções das liras</td>
+                <td>2,5" DAW-I1-001-I</td>
+                <td>CONFECÇÃO SUPORTES DAS PROEMINENTES</td>
+                <td>2,5"-CIP-I2-001-I<br>2,5"-CIP-I2-003-I</td>
+                <td>2,5"-CIP-I2-017-N<br>2,5"-CIP-I2-018-N<br>2,5"-DAW-I1-002-I</td>
+                <td>Instalação de patins nas linhas de cerveja e fermento</td>
+                <td rowspan="2">Infra do manifold de Utilidades</td>
+            </tr>
+            <tr>
+                <td class="dia-semana">Quarta-feira</td>
+                <td>confecções das liras</td>
+                <td>Corte da Linha 2,5"-CIP-I2-017-I</td>
+                <td>SUPORTAÇÃO DAS LINHAS DE CIP</td>
+                <td>Confecção e instalação do suporte SP-031</td>
+                <td>2"-CO2-I1-005-1<br>2,5"-CIP-I2-004-I<br>2,5"-DAW-I2-016-I</td>
+                <td>1"-DR-I1-015-N<br>1"-DR-I1-016-N</td>
+            </tr>
+            <tr>
+                <td class="dia-semana">Quinta-feira</td>
+                <td rowspan="3">2"-BEE-I1-001-I<br>2"-BEE-I1-002-I<br>2,5"-YEA-L1-001-I<br>2,5"-YEA-L1-002-I<br>2,5"-YEA-L1-003-I<br>2,5"-YEA-L1-004-I</td>
+                <td rowspan="3">1"-PA-I2-001-N</td>
+                <td rowspan="3">SUPORTAÇÃO DAS LINHAS DE CIP</td>
+                <td rowspan="2">2,5"-CIP-I2-001-N</td>
+                <td rowspan="2">2"-CO2-I1-005-1<br>2,5"-CIP-I2-004-I<br>2,5"-DAW-I2-016-I</td>
+                <td>3"-DR-I1-001-N<br>3"-DR-I1-002-N</td>
+                <td rowspan="2">Infra da remota-5</td>
+            </tr>
+            <tr>
+                <td class="dia-semana">Sexta-feira</td>
+                <td>3"-DR-I1-002-N<br>2,5"-DR-I1-002-N</td>
+            </tr>
+            <tr>
+                <td class="dia-semana">Sábado</td>
+                <td>2,5"-CIP-I2-001-N<br>1"-DIV-I2-002-N</td>
+                <td>Suportação das linhas instaladas</td>
+                <td>3"-DR-I1-002-N</td>
+                <td>Infra da Bomba daw</td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Programação Semanal W12</title>
+
+<style>
+
+body{
+font-family: Arial, Helvetica, sans-serif;
+background:#f4f4f4;
+margin:20px;
+}
+
+h2{
+text-align:center;
+font-size:16px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th, td{
+border:1px solid #333;
+padding:5px;
+text-align:center;
+vertical-align:top;
+font-size:10px;
+line-height:1.3;
+}
+
+th{
+background:#d9d9d9;
+font-weight:bold;
+}
+
+.dia{
+font-weight:bold;
+font-size:14px;
+background:#efefef;
+}
+
+.semana{
+font-size:26px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Programação Semanal de Atividades – Semana W-12</h2>
+
+<table>
+
+<tr>
+
+<th class="semana">W12</th>
+
+<th>
+Equipe Mecânica 1<br>
+<br>
+(Encanador + Soldador)
+</th>
+
+<th>
+Equipe Mecânica 2<br>
+<br>
+(Encanador + Soldador)
+</th>
+
+<th>
+Equipe Mecânica 3<br>
+<br>
+(Encanador + Soldador)
+</th>
+
+<th>
+Equipe Mecânica 4<br>
+<br>
+(Encanador + Soldador)
+</th>
+
+<th>
+Equipe Mecânica 5<br>
+ (Encanador)
+</th>
+
+<th>
+Equipe Elétrica 1<br>
+<br>
+(Eletricista FC + Eletricista Montador + Soldador)
+</th>
+
+<th>
+Equipe Elétrica 2<br><br>
+(Eletricista FC + Instrumentista)
+</th>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Segunda-feira</td>
+
+<td>
+2,5"-ETH-I1-001I<br>
+2,5"-ETH-I1-002I
+</td>
+
+<td>
+2,5"-PW-I1-001-N
+</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+2,5"-CIP-I2-017-N<br>
+2,5"-CIP-I2-018-N<br>
+2,5"-DAW-I1-002-I
+</td>
+
+<td>
+montagem dos suportes das linhas de cerveja e fermento área interna
+</td>
+
+<td>
+Infra do manifold de Fermento
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Terça-feira</td>
+
+<td>
+confecções das liras
+</td>
+
+<td>
+1"-DIV-I2-001-N<br>
+1"-NA-I2-002-N
+</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+2,5"-CIP-I2-017-N<br>
+2,5"-CIP-I2-018-N<br>
+2,5"-DAW-I1-002-I
+</td>
+
+<td>
+montagem dos suportes das linhas de cerveja e fermento área interna
+</td>
+
+<td>
+Infra do manifold de Ultilidades
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Quarta-feira</td>
+
+<td>
+confecções das liras
+</td>
+
+<td>
+1"-DIV-I2-001-N<br>
+1"-NA-I2-002-N
+</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+2"-CO2-I1-005-1<br>
+2,5"-CIP-I2-004-I<br>
+2,5"-DAW-I2-016-I
+</td>
+
+<td>
+1"-PEA-I2-001-N
+</td>
+
+<td>
+Infra do manifold de Ultilidades
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Quinta-feira</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+1"-DIV-I2-001-N<br>
+1"-NA-I2-002-N
+</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+2"-CO2-I1-005-1<br>
+2,5"-CIP-I2-004-I<br>
+2,5"-DAW-I2-016-I
+</td>
+
+<td>
+1"-PEA-I2-001-N
+</td>
+
+<td>
+Infra da remota-5
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Sexta-feira</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+SUPORTAÇÃO DAS LINHAS DE CIP
+</td>
+
+<td>
+SUPORTAÇÃO DAS LINHAS DE FERMENTO E CERVEJA
+</td>
+
+<td>
+2"-CO2-I1-005-1<br>
+2,5"-CIP-I2-004-I<br>
+2,5"-DAW-I2-016-I
+</td>
+
+<td>
+3"-DR-I1-002-N<br>
+2,5"-DR-I1-002-N
+</td>
+
+<td>
+Infra da remota-5
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+
+<tr>
+
+<td class="dia">Sábado</td>
+
+<td>
+2"-BEE-I1-001-I<br>
+2"-BEE-I1-002-I<br>
+2,5"-YEA-L1-001-I<br>
+2,5"-YEA-L1-002-I<br>
+2,5"-YEA-L1-003-I<br>
+2,5"-YEA-L1-004-I
+</td>
+
+<td>
+SUPORTAÇÃO DAS LINHAS DE CIP
+</td>
+
+<td>
+SUPORTAÇÃO DAS LINHAS DE FERMENTO E CERVEJA
+</td>
+
+<td>
+Suportação das linhas instaladas
+</td>
+
+<td>
+2,5"-DR-I1-002-N
+</td>
+
+<td>
+Infra da Bomba daw
+</td>
+
+<td>
+lançamento de cabos de sinais
+</td>
+
+</tr>
+
+</table>
+
+</body>
+</html>
+
+<div><div style="font-family: Arial, sans-serif; max-width: 850px; margin: 20px auto; padding: 20px; border: 1px solid #eee; border-radius: 10px; background-color: #fff;">
+    <h3 style="text-align: center; color: #333; margin-bottom: 30px;">AVANÇO SEMANAL POR DISCIPLINA (W-09 a W-11)</h3>
+    
+    <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 300px; border-bottom: 2px solid #333; padding: 0 10px; position: relative;">
+        
+        <div style="display: flex; gap: 10px; align-items: flex-end; text-align: center;">
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #27ae60;">52%</span>
+                <div style="width: 100%; height: 130px; background-color: #2ecc71; border-radius: 3px 3px 0 0; border: 1px solid #27ae60;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Mecânica<br>W-09</span>
+            </div>
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #2980b9;">43%</span>
+                <div style="width: 100%; height: 107px; background-color: #3498db; border-radius: 3px 3px 0 0; border: 1px solid #2980b9;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Elétrica<br>W-09</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: flex-end; text-align: center;">
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #27ae60;">74%</span>
+                <div style="width: 100%; height: 185px; background-color: #2ecc71; border-radius: 3px 3px 0 0; border: 1px solid #27ae60;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Mecânica<br>W-10</span>
+            </div>
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #2980b9;">49%</span>
+                <div style="width: 100%; height: 122px; background-color: #3498db; border-radius: 3px 3px 0 0; border: 1px solid #2980b9;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Elétrica<br>W-10</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: flex-end; text-align: center;">
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #27ae60;">80%</span>
+                <div style="width: 100%; height: 200px; background-color: #2ecc71; border-radius: 3px 3px 0 0; border: 1px solid #27ae60;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Mecânica<br>W-11</span>
+            </div>
+            <div style="width: 60px; display: flex; flex-direction: column; align-items: center;">
+                <span style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #2980b9;">56%</span>
+                <div style="width: 100%; height: 140px; background-color: #3498db; border-radius: 3px 3px 0 0; border: 1px solid #2980b9;"></div>
+                <span style="margin-top: 8px; font-size: 9px; font-weight: bold; color: #555;">Av. Elétrica<br>W-11</span>
+            </div>
+        </div>
+
+    </div>
+</div></div>
+
+</div>
+<div class="section">
+    <h2>Registro Fotográfico das Atividades</h2>
+    <div class="galeria" id="galeria-industrial">
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.15.17.jpeg">
+            <div class="legenda">TIE-in LINHAS DE ETANOL</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.15.17 (2).jpeg">
+            <div class="legenda">PASSAGEM DE CABOS ANALÓGICOS E DIGITAIS PARA AS REMOTAS</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.12.47 (1).jpeg">
+            <div class="legenda">ISNTALAÇÃO DO FILTRO DE ÁGUA E INSTRUMENTOS</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.15.15 (2).jpeg">
+            <div class="legenda">FABRICAÇÃO DAS BASES DAS PROEMINENTES</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.13.49.jpeg">
+            <div class="legenda">POSICIONAMENTO DAS PROEMINENTES</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 21.15.15 (1).jpeg">
+            <div class="legenda">INSTRUMENTOS DOS TANQUES INSTALADOS</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 22.21.28.jpeg">
+            <div class="legenda">POSICIONAMENTO E FIXÇÃO DA REMOTA-5</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 22.19.42.jpeg">
+            <div class="legenda">LINHAS DE CIP PARA OS TIE-IN CIP-06 E CIP-07</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 22.19.09.jpeg">
+            <div class="legenda">FECHAMNETO DAS LINHAS EXTERNAS CIP-001 E CIP 003</div>
+        </div>
+        <div class="foto">
+            <img src="fotos_w11/WhatsApp Image 2026-03-17 at 22.21.50.jpeg">
+            <div class="legenda">FABRICAÇÃO DAS LIRAS DE CERVEJA E FERMENTO</div>
+        </div>
+    </div>
+</div>
+
+<div id="modalVisao" class="modal-container">
+    <span class="fechar-modal">&times;</span>
+    <img id="imgFocada" class="img-modal">
+    <div id="legendaFocada"></div>
+</div>
+
+
+<style>
+    .galeria {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+    .foto {
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #fff;
+        transition: 0.3s;
+    }
+    .foto:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .foto img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover; /* Mantém as fotos do mesmo tamanho na grade */
+    }
+    .legenda {
+        padding: 10px;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        text-transform: uppercase;
+        color: #444;
+    }
+
+    /* O Modal */
+    .modal-container {
+        display: none; /* Escondido */
+        position: fixed;
+        z-index: 9999;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.85);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+    .img-modal {
+        max-width: 85%;
+        max-height: 80%;
+        border: 4px solid white;
+        border-radius: 4px;
+        animation: zoomIn 0.3s;
+    }
+    #legendaFocada {
+        color: white;
+        margin-top: 15px;
+        font-family: sans-serif;
+        font-size: 1.2rem;
+    }
+    .fechar-modal {
+        position: absolute;
+        top: 20px; right: 30px;
+        color: white;
+        font-size: 50px;
+        cursor: pointer;
+    }
+
+    @keyframes zoomIn {
+        from {transform: scale(0.7); opacity: 0;}
+        to {transform: scale(1); opacity: 1;}
+    }
+</style>
+
+<script>
+    // Seleciona os elementos
+    const galeria = document.getElementById('galeria-industrial');
+    const modal = document.getElementById('modalVisao');
+    const imgFocada = document.getElementById('imgFocada');
+    const legendaFocada = document.getElementById('legendaFocada');
+    const btnFechar = document.querySelector('.fechar-modal');
+
+    // Escuta cliques na galeria inteira
+    galeria.addEventListener('click', function(e) {
+        // Verifica se o que foi clicado é a div da foto ou a imagem
+        const divFoto = e.target.closest('.foto');
+        
+        if (divFoto) {
+            const linkImagem = divFoto.querySelector('img').src;
+            const textoLegenda = divFoto.querySelector('.legenda').innerText;
+
+            // Alimenta o modal
+            imgFocada.src = linkImagem;
+            legendaFocada.innerText = textoLegenda;
+            
+            // Mostra o modal
+            modal.style.display = 'flex';
+        }
+    });
+
+    // Fecha o modal ao clicar no X ou fora da imagem
+    btnFechar.onclick = () => modal.style.display = 'none';
+    modal.onclick = (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    };
+</script>
+<div class="section">
+    <h2>Avanço Físico Mecânica</h2>
+    <canvas id="statusSemanal"></canvas>
+</div>
+
+<div class="section">
+    <h2>Composição das Equipes (Histograma)</h2>
+    <canvas id="histogramaEquipe"></canvas>
+</div>
+
+<div class="section">
+    <h2>Avanço Físico Elétrica</h2>
+    <canvas id="statusEletrica"></canvas>
+</div>
+
+<div class="section roscas-container">
+    <div class="rosca-item">
+        <h3>Status Geral Mecânica</h3>
+        <canvas id="donutStatus"></canvas>
+    </div>
+    <div class="rosca-item">
+        <h3>Status Geral Elétrica</h3>
+        <canvas id="donutEletrica"></canvas>
+    </div>
+</div>
+
+<div class="section cards">
+<section></section><div class="card"><h3>Mecânica</h3><h2>80%</h2></div></section><div class="card"><h3>Elétrica</h3><h2>56%</h2></div>                 
+           
+    
+</div>
+
+<div class="section">
+    <div class="cards">
+        <div class="marco"><h3>Mecânica/Elétrica</h3><div style="font-size:22px; color:#1f6feb"><b>30/03/2026</b></div></div>
+        <div class="marco"><h3>Comissionamento</h3><div style="font-size:22px; color:#1f6feb"><b>08/04/2026</b></div></div>
+        <div class="marco"><h3>Start-Up</h3><div style="font-size:22px; color:#2ecc71"><b>13/04/2026</b></div></div>
+    </div>
+</div>
+
+<script>
+// Mecânica
+new Chart(document.getElementById('statusSemanal'), {
+    type:'bar',
+    data:{
+        labels:['W-06','W-07','W-08','W-09','W-10','w-11'],
+        datasets:[
+            { label:'Programado', data:[26,29,14,28,27,33], backgroundColor:'#3498db' },
+            { label:'Realizado', data:[20,28,13,28,32,35], backgroundColor:'#2ecc71' }
+        ]
+    }
+});
+
+// Histograma
+new Chart(document.getElementById('histogramaEquipe'), {
+    type:'bar',
+    data:{
+        labels:['Encanadores','Soldadores','Eletricistas','Instrumentista','Montador'],
+        datasets:[{ label:'Efetivo', data:[5,5,2,1,1], backgroundColor:'#1f6feb' }]
+    }
+});
+
+// Elétrica
+new Chart(document.getElementById('statusEletrica'), {
+    type:'bar',
+    data:{
+        labels:['W-06','W-07','W-08','W-09','W-10','W-11'],
+        datasets:[
+            { label:'Programado', data:[6,7,3,7,7,9], backgroundColor:'#3498db' },
+            { label:'Realizado', data:[5,6,3,9,9,11], backgroundColor:'#2ecc71' }
+        ]
+    }
+});
+
+
+// Rosca Mecânica
+new Chart(document.getElementById('donutStatus'), {
+    type:'doughnut',
+    data:{ labels:['Concluído','em andamento'], datasets:[{ data:[80,20], backgroundColor:['#2ecc71','#f1c40f','#95a5a6'] }] }
+});
+
+// Rosca Elétrica
+new Chart(document.getElementById('donutEletrica'), {
+    type:'doughnut',
+    data:{ labels:['Concluído','Em andamento'], datasets:[{ data:[56,44], backgroundColor:['#2ecc71','#e67e22'] }] }
+});
+</script>
+</body>
+</html>
